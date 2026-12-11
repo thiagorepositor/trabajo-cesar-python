@@ -34,3 +34,11 @@ export const loginService = async (credenciales) => {
 
   return response.data;
 };
+
+export const recuperarContrasenaService = async (correo) => {
+  const response = await apiClient.put('/api/auth/recuperar-contrasena', {
+    correo,
+  });
+
+  return response.data;
+};

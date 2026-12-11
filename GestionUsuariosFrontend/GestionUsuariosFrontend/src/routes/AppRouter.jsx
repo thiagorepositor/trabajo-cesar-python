@@ -4,6 +4,7 @@ import { AprendizLayout } from '../layouts/AprendizLayout';
 import { InstructorLayout } from '../layouts/InstructorLayout';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegistroPage';
+import { RecuperarPage } from '../pages/auth/RecuperarPage';
 import { AprendizDashboard } from '../pages/aprendiz/AprendizDashboard';
 import { InstructorDashboard } from '../pages/instructor/InstructorDashboard';
 
@@ -16,6 +17,7 @@ export const AppRouter = () => {
         <Route element={<GeneralLayout />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/registro" element={<RegisterPage />} />
+          <Route path="/recuperar" element={<RecuperarPage />} />
         </Route>
 
         {/* Rutas para Aprendiz */}

@@ -19,6 +19,17 @@ def registrarUsuario():
 
     return jsonify(resultado), status_code
 
+@usuarioRuta.route('/api/auth/recuperar-contrasena', methods=['PUT'])
+def recuperarContrasena():
+
+    data = request.get_json() or {}
+
+    resultado, status_code = UsuarioController.recuperarContrasena(
+        data.get('correo')
+    )
+
+    return jsonify(resultado), status_code
+
 @usuarioRuta.route('/api/auth/login', methods=['POST'])
 def login():
 

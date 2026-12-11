@@ -18,7 +18,7 @@ class UsuarioController:
         return "".join(random.choice(caracteres) for _ in range(longitud))
 
     @staticmethod
-    def enviarCredencialesAlCorreo(destinatario, username, password):
+    def enviarCredencialesAlCorreo(destinatario, username, password, recuperacion=False):
         try:
             userCorreo = os.getenv('USER_EMAIL')
             passwordCorreo = os.getenv('PASSWORD_EMAIL')
@@ -32,12 +32,17 @@ class UsuarioController:
                 password=passwordCorreo
             )
 
-            asunto = "Credenciales de Acceso - Sistema"
+            if recuperacion:
+                asunto = "Recuperación de contraseña - Sistema"
+                introduccion = "Recibimos una solicitud para recuperar su contraseña."
+            else:
+                asunto = "Credenciales de Acceso - Sistema"
+                introduccion = "Se ha registrado exitosamente en el sistema."
 
             mensaje = f"""
             Hola,
 
-            Se ha registrado exitosamente en el sistema.
+            {introduccion}
 
             Usuario: {username}
             Contraseña temporal: {password}
@@ -153,6 +158,41 @@ class UsuarioController:
             return {
                 "error": f"Error interno al registrar usuario: {str(e)}"
             }, 500
+
+    @staticmethod
+    def recuperarContrasena(correo):
+
+        if not correo:
+            return {"error": "Se requiere el correo electrónico"}, 400
+
+        persona = Persona.query.filter_by(correo=correo).first()
+
+        if not persona or not persona.usuarios:
+            return {"error": "No existe un usuario registrado con ese correo"}, 404
+
+        usuario = persona.usuarios
+
+        # Primero enviamos el correo; si falla, no cambiamos la contraseña
+        passwordTemporal = UsuarioController.generarPasswordTemporal()
+
+        correoEnviado = UsuarioController.enviarCredencialesAlCorreo(
+            correo,
+            usuario.username,
+            passwordTemporal,
+            recuperacion=True
+        )
+
+        if not correoEnviado:
+            return {"error": "No se pudo enviar el correo de recuperación"}, 500
+
+        try:
+            usuario.setPassword(passwordTemporal)
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            return {"error": f"Error interno al cambiar la contraseña: {str(e)}"}, 500
+
+        return {"mensaje": "Se envió una contraseña temporal al correo registrado"}, 200
 
     @staticmethod
     def validarCredenciales(username, password):

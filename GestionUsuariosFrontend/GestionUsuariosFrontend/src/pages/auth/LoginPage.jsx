@@ -87,6 +87,10 @@ export const LoginPage = () => {
               <button type="submit" className="btn btn-success text-white w-100 fw-bold" disabled={loading}>
                 {loading ? 'Verificando...' : 'Ingresar'}
               </button>
+
+              <div className="text-center mt-3">
+                <Link to="/recuperar" className="small">¿Olvidaste tu contraseña?</Link>
+              </div>
               
             </form>
           </div>
